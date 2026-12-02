@@ -1,8 +1,11 @@
-# Create a weather text alert
+# Create a weather text alert that runs twice a day. Once in the morning,
+# and another later in the day. (8:00 AM and 2:00 PM)
 
 import os
 from dotenv import load_dotenv
 import requests
+import schedule
+import time
 
 # Keys needed for accessing api and seding notifications
 load_dotenv()
@@ -45,6 +48,14 @@ Location 2:
    Feels like: {werather_feels_like_2}
    Humidity: {weather_humidity_2}"""
 
-# Send notification to ntfy app
-print("Sending the notification now.")
-requests.post(ntfy_key, data=msg_to_send.encode("utf-8"))
+# Set it to run at the two specific times of day
+def job():
+    print("Sending the notification now.")
+    requests.post(ntfy_key, data=msg_to_send.encode("utf-8"))
+
+schedule.every().day.at("09:00").do(job)
+schedule.every().day.at("14:00").do(job)
+
+while True:
+    schedule.run_pending()
+    time.sleep(1800)
